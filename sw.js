@@ -1,4 +1,4 @@
-const CACHE="quiz-pwa-v5";const FILES=["./","./index.html","./style.css","./app.js","./manifest.webmanifest","./sample_questions.csv"];
+const CACHE="quiz-pwa-v6";const FILES=["./","./index.html","./style.css","./app.js","./manifest.webmanifest","./sample_questions.csv"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith("quiz-pwa-")&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);if(u.origin!==self.location.origin)return;if(r.mode==="navigate"){e.respondWith((async()=>{try{return await fetch(r)}catch{return(await caches.match(r))||(await caches.match("./index.html"));}})());return;}e.respondWith((async()=>{const c=await caches.match(r);if(c)return c;try{const v=await fetch(r);if(v.ok)(await caches.open(CACHE)).put(r,v.clone());return v;}catch{return new Response("オフラインです。接続後に再度お試しください。",{status:503});}})());});
