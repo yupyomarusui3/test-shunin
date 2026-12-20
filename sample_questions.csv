@@ -1,0 +1,3 @@
+id,category,subcategory,question,choice1,choice2,choice3,choice4,choice5,answer,explanation
+001,サンプル分野,基礎,次のうち日本の首都はどれですか。,大阪,京都,東京,名古屋,福岡,3,日本の首都は東京です。この行は動作確認用のサンプル問題です。
+002,サンプル分野,基礎,水の化学式はどれですか。,CO2,NaCl,H2O,O2,N2,3,水の化学式はH2Oです。この行は動作確認用のサンプル問題です。
