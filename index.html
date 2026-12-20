@@ -1,97 +1,12 @@
 <!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#172554">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>5択学習アプリ</title>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./style.css">
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-</head>
-<body>
-<header class="topbar">
-  <div><div class="eyebrow">PERSONAL STUDY</div><h1>5択学習アプリ</h1></div>
-  <button id="backupBtn" class="ghost small">バックアップ</button>
-</header>
-<main>
-  <section id="home" class="view active">
-    <div class="welcome"><div><div class="eyebrow">YOUR LEARNING</div><h2>今日も少しずつ。</h2><p>自分のペースで知識を定着させましょう。</p></div><div class="welcomeIcon">✎</div></div>
-    <div class="stats">
-      <div class="stat"><span id="totalAnswered">0</span><small>回答数</small></div>
-      <div class="stat"><span id="overallRate">—</span><small>累計正答率</small></div>
-      <div class="stat"><span id="wrongCount">0</span><small>苦手問題</small></div>
-    </div>
-    <h3>学習メニュー</h3>
-    <div class="menuGrid">
-      <button class="menuCard" data-mode="all"><b>📖</b><strong>通常学習</strong><small>全問題から出題</small></button>
-      <button class="menuCard" data-mode="random"><b>🔀</b><strong>ランダム</strong><small>順番をシャッフル</small></button>
-      <button class="menuCard" data-mode="wrong"><b>🎯</b><strong>苦手問題</strong><small>間違えた問題を復習</small></button>
-      <button class="menuCard" data-mode="mock"><b>📝</b><strong>模擬試験</strong><small>本番形式で挑戦</small></button>
-    </div>
-    <h3>分野別学習</h3>
-    <div id="categoryList" class="categoryList"><p class="muted">問題を取り込むと分野が表示されます。</p></div>
-    <div class="quickLinks">
-      <button class="secondary" data-view="stats">成績・学習履歴を見る</button>
-      <button class="secondary" data-view="manage">問題データを管理する</button>
-    </div>
-  </section>
-
-  <section id="quiz" class="view">
-    <div class="quizTop"><button class="textBtn" id="quitQuiz">← メニュー</button><span id="quizProgress">1 / 1</span></div>
-    <div class="progress"><div id="progressBar"></div></div>
-    <div class="questionMeta"><span id="questionCategory" class="pill">分野</span><span id="questionNumber"></span></div>
-    <h2 id="questionText" class="questionText"></h2>
-    <div id="choices" class="choices"></div>
-    <div id="feedback" class="feedback hidden"></div>
-    <div class="quizActions"><button id="submitAnswer" class="primary" disabled>回答する</button><button id="nextQuestion" class="primary hidden">次の問題へ</button></div>
-  </section>
-
-  <section id="result" class="view">
-    <div class="resultHero"><div class="eyebrow">SESSION COMPLETE</div><h2>お疲れさまでした！</h2><div class="scoreCircle"><strong id="sessionRate">0%</strong><small>正答率</small></div><p id="sessionSummary"></p></div>
-    <div class="resultActions"><button id="retryWrong" class="primary">間違えた問題を復習</button><button class="secondary" data-view="home">ホームに戻る</button></div>
-  </section>
-
-  <section id="stats" class="view">
-    <div class="sectionHead"><button class="textBtn" data-view="home">← 戻る</button><h2>成績・学習履歴</h2></div>
-    <div class="stats largeStats"><div class="stat"><span id="statAnswered">0</span><small>累計回答数</small></div><div class="stat"><span id="statRate">—</span><small>累計正答率</small></div></div>
-    <h3>分野別成績</h3><div id="categoryStats" class="dataList"></div>
-    <h3>習熟度</h3><div id="masterySummary" class="dataList"></div><h3>復習が必要な問題（最大30問）</h3><div id="reviewList" class="dataList"></div><h3>最近の学習</h3><div id="recentHistory" class="dataList"></div>
-  </section>
-
-  <section id="manage" class="view">
-    <div class="sectionHead"><button class="textBtn" data-view="home">← 戻る</button><h2>問題データ管理</h2></div>
-    <div class="panel">
-      <h3>問題を取り込む</h3>
-      <p>Excel（.xlsx）またはCSV（.csv）を選択してください。既存IDは更新、新しいIDは追加します。</p>
-      <label class="fileLabel">ファイルを選択<input id="importFile" type="file" accept=".csv,.xlsx,.xls"></label>
-      <div id="importStatus" class="status muted">まだファイルは選択されていません。</div>
-      <a class="downloadLink" href="./sample_questions.csv" download>サンプルCSVを確認</a>
-    </div>
-    <div class="panel">
-      <h3>登録状況</h3><div id="dataSummary" class="dataList"></div>
-    </div>
-    <div class="panel">
-      <h3>バックアップ・復元</h3>
-      <p>問題・回答履歴・設定をJSONファイルに保存できます。機種変更やブラウザのデータ消去に備えて定期的に保存してください。</p>
-      <button id="backupBtn2" class="secondary full">バックアップを書き出す</button>
-      <label class="fileLabel secondaryFile">バックアップを復元<input id="restoreFile" type="file" accept=".json,application/json"></label>
-      <div id="restoreStatus" class="status muted"></div>
-    </div>
-    <div class="panel dangerPanel">
-      <h3>データの初期化</h3><p>端末内の問題・成績・履歴をすべて削除します。実行前にバックアップしてください。</p>
-      <button id="resetBtn" class="danger">すべて削除する</button>
-    </div>
-  </section>
-</main>
-<nav class="bottomNav">
-  <button class="navItem selected" data-view="home"><span>⌂</span>ホーム</button>
-  <button class="navItem" data-view="stats"><span>▥</span>成績</button>
-  <button class="navItem" data-view="manage"><span>⚙</span>管理</button>
-</nav>
-<div id="toast" class="toast hidden"></div>
-<script src="./app.js"></script>
-</body>
-</html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172554"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><title>5択学習アプリ</title><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script></head>
+<body><header class="topbar"><div><div class="eyebrow">PERSONAL STUDY</div><h1>5択学習アプリ</h1></div><button id="backupBtn" class="ghost small">バックアップ</button></header><main>
+<section id="home" class="view active"><div class="welcome"><div><div class="eyebrow">YOUR LEARNING</div><h2>今日も少しずつ。</h2><p>忘れる前に復習して、知識を定着させましょう。</p></div><div class="welcomeIcon">✎</div></div><div class="stats"><div class="stat"><span id="totalAnswered">0</span><small>回答数</small></div><div class="stat"><span id="overallRate">—</span><small>累計正答率</small></div><div class="stat"><span id="dueCount">0</span><small>今日の復習</small></div></div>
+<div class="menuGrid"><button class="menuCard" data-mode="all"><b>📖</b><strong>通常学習</strong><small>全問題から出題</small></button><button class="menuCard" data-mode="random"><b>🔀</b><strong>ランダム</strong><small>順番をシャッフル</small></button><button class="menuCard" data-mode="due"><b>🗓️</b><strong>今日の復習</strong><small>復習予定の問題</small></button><button class="menuCard" data-mode="wrong"><b>🎯</b><strong>苦手問題</strong><small>間違えた問題</small></button><button class="menuCard" data-mode="mock"><b>📝</b><strong>模擬試験</strong><small>設定して本番形式</small></button><button class="menuCard" data-view="search"><b>🔎</b><strong>問題検索</strong><small>キーワードで探す</small></button></div>
+<h3>分野別学習</h3><div id="categoryList" class="dataList"><p class="muted">問題を取り込むと分野が表示されます。</p></div><div class="quickLinks"><button class="secondary" data-view="stats">成績・学習カレンダー</button><button class="secondary" data-view="manage">問題データを管理する</button></div></section>
+<section id="quiz" class="view"><div class="quizTop"><button class="textBtn" id="quitQuiz">← メニュー</button><span id="quizProgress">1 / 1</span></div><div class="progress"><div id="progressBar"></div></div><div id="mockClock" class="clock hidden"></div><div class="questionMeta"><span id="questionCategory" class="pill"></span><span id="questionNumber"></span></div><h2 id="questionText" class="questionText"></h2><div id="choices" class="choices"></div><div id="confidenceBox" class="panel confidenceBox"><strong>今回の自信度</strong><div class="confidenceChoices"><button data-confidence="high">自信あり</button><button data-confidence="mid">少し迷った</button><button data-confidence="low">自信なし</button></div></div><div id="feedback" class="feedback hidden"></div><div class="quizActions"><button id="submitAnswer" class="primary" disabled>回答する</button><button id="nextQuestion" class="primary hidden">次の問題へ</button></div><div id="mockTools" class="mockTools hidden"><button id="flagQuestion" class="secondary">☆ 見直しに追加</button><button id="showFlags" class="secondary">見直し一覧</button></div></section>
+<section id="result" class="view"><div class="resultHero"><div class="eyebrow">SESSION COMPLETE</div><h2>お疲れさまでした！</h2><div class="scoreCircle"><strong id="sessionRate">0%</strong><small>正答率</small></div><p id="sessionSummary"></p></div><div id="resultBreakdown" class="dataList"></div><div class="resultActions"><button id="retryWrong" class="primary">間違えた問題を復習</button><button class="secondary" data-view="home">ホームに戻る</button></div></section>
+<section id="stats" class="view"><div class="sectionHead"><button class="textBtn" data-view="home">← 戻る</button><h2>成績・学習履歴</h2></div><div class="stats largeStats"><div class="stat"><span id="statAnswered">0</span><small>累計回答数</small></div><div class="stat"><span id="statRate">—</span><small>累計正答率</small></div></div><h3>分野別・苦手分析</h3><div id="categoryStats" class="dataList"></div><h3>習熟度</h3><div id="masterySummary" class="dataList"></div><h3>復習予定</h3><div id="reviewList" class="dataList"></div><h3>学習カレンダー（直近35日）</h3><div id="calendar" class="calendar"></div><h3>最近の学習</h3><div id="recentHistory" class="dataList"></div></section>
+<section id="search" class="view"><div class="sectionHead"><button class="textBtn" data-view="home">← 戻る</button><h2>問題検索</h2></div><input id="searchInput" class="searchInput" placeholder="問題文・選択肢・解説・分野を検索"><div id="searchResults" class="dataList"><p class="muted">キーワードを入力してください。</p></div></section>
+<section id="manage" class="view"><div class="sectionHead"><button class="textBtn" data-view="home">← 戻る</button><h2>問題データ管理</h2></div><div class="panel"><h3>問題を取り込む</h3><p>Excel（.xlsx）またはCSV（.csv）。既存IDは更新、新しいIDは追加します。</p><label class="fileLabel">ファイルを選択<input id="importFile" type="file" accept=".csv,.xlsx,.xls"></label><div id="importStatus" class="status muted">まだファイルは選択されていません。</div><a class="downloadLink" href="./sample_questions.csv" download>サンプルCSVを確認</a></div><div class="panel"><h3>登録状況</h3><div id="dataSummary" class="dataList"></div></div><div class="panel"><h3>学習履歴の出力</h3><p>全回答履歴をCSV形式で保存します。Excelで開けるUTF-8形式です。</p><button id="exportHistory" class="secondary full">回答履歴CSVを書き出す</button></div><div class="panel"><h3>バックアップ・復元</h3><p>問題・回答履歴をJSONファイルに保存します。</p><button id="backupBtn2" class="secondary full">バックアップを書き出す</button><label class="fileLabel secondaryFile">バックアップを復元<input id="restoreFile" type="file" accept=".json,application/json"></label><div id="restoreStatus" class="status muted"></div></div><div class="panel dangerPanel"><h3>データの初期化</h3><p>端末内の問題・成績・履歴をすべて削除します。</p><button id="resetBtn" class="danger">すべて削除する</button></div></section>
+</main><nav class="bottomNav"><button class="navItem selected" data-view="home"><span>⌂</span>ホーム</button><button class="navItem" data-view="stats"><span>▥</span>成績</button><button class="navItem" data-view="manage"><span>⚙</span>管理</button></nav><div id="toast" class="toast hidden"></div><script src="./app.js"></script></body></html>

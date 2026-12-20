@@ -1,9 +1,1 @@
-{
-  "name": "5択学習アプリ",
-  "short_name": "5択学習",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#f5f7fb",
-  "theme_color": "#172554",
-  "lang": "ja"
-}
+{"name":"5択学習アプリ","short_name":"5択学習","start_url":"./","display":"standalone","background_color":"#f5f7fb","theme_color":"#172554","lang":"ja"}
